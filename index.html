@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Lumière AI Beauty Consultant</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap');
+
+:root {
+  --cream: #FAF6F1;
+  --ivory: #F5EFE6;
+  --champagne: #E8D5B7;
+  --gold: #C9A96E;
+  --gold-dark: #A07840;
+  --blush: #E8B4A0;
+  --rose: #C27B6A;
+  --charcoal: #2A2320;
+  --warm-gray: #7A6E69;
+  --white: #FEFDFB;
+  --green: #7A9E7E;
+  --purple: #9B8BA4;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Jost', sans-serif;
+  background: linear-gradient(135deg, #FAF6F1 0%, #F0E8DD 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+#lumiere-widget {
+  width: 480px;
+  max-width: 100%;
+  background: var(--white);
+  border-radius: 4px;
+  box-shadow: 0 20px 90px rgba(42,35,32,0.18), 0 4px 20px rgba(201,169,110,0.14);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 760px;
+  position: relative;
+}
+
+/* ── Header ── */
+.widget-header {
+  background: linear-gradient(135deg, #2A2320 0%, #3D2E28 100%);
+  padding: 20px 24px 16px;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.widget-header::before {
+  content: '';
+  position: absolute;
+  top: -50px; right: -50px;
+  width: 160px; height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201,169,110,0.2) 0%, transparent 70%);
+}
+.widget-header::after {
+  content: '';
+  position: absolute;
+  bottom: -20px; left: 30px;
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(232,180,160,0.1) 0%, transparent 70%);
+}
+.header-brand {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 9px;
+  letter-spacing: 0.4em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.header-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px;
+  font-weight: 300;
+  color: var(--cream);
+  letter-spacing: 0.03em;
+  line-height: 1.15;
+}
+.header-title em { font-style: italic; color: var(--gold); }
+.header-sub {
+  font-size: 10.5px;
+  font-weight: 300;
+  color: var(--champagne);
+  letter-spacing: 0.08em;
+  margin-top: 4px;
+  opacity: 0.75;
+}
+
+/* Progress bar */
+.progress-bar-wrap {
+  height: 2px;
+  background: rgba(201,169,110,0.15);
+  flex-shrink: 0;
+}
+.progress-bar-fill {
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold), var(--blush));
+  transition: width 0.5s ease;
+  width: 0%;
+}
+
+/* ── Category Nav ── */
+.cat-nav {
+  display: flex;
+  background: var(--ivory);
+  border-bottom: 1px solid var(--champagne);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+.cat-nav::-webkit-scrollbar { display: none; }
+.cat-btn {
+  flex-shrink: 0;
+  padding: 10px 14px;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--warm-gray);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  border-bottom: 2px solid transparent;
+  transition: all 0.22s ease;
+  font-family: 'Jost', sans-serif;
+  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.cat-btn .cat-icon { font-size: 14px; }
+.cat-btn:hover { color: var(--gold-dark); }
+.cat-btn.active {
+  color: var(--gold-dark);
+  border-bottom-color: var(--gold);
+  background: var(--white);
+}
+
+/* ── Chat ── */
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 16px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  scroll-behavior: smooth;
+}
+.chat-messages::-webkit-scrollbar { width: 3px; }
+.chat-messages::-webkit-scrollbar-thumb { background: var(--champagne); border-radius: 2px; }
+
+.msg {
+  display: flex;
+  gap: 9px;
+  animation: msgIn 0.3s ease forwards;
+  opacity: 0;
+  transform: translateY(6px);
+}
+@keyframes msgIn { to { opacity: 1; transform: translateY(0); } }
+.msg.user { flex-direction: row-reverse; }
+
+.msg-avatar {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+}
+.msg.bot .msg-avatar {
+  background: var(--charcoal);
+  color: var(--gold);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15px;
+  font-style: italic;
+}
+.msg.user .msg-avatar {
+  background: var(--blush);
+  color: var(--white);
+}
+
+.msg-bubble {
+  max-width: 82%;
+  padding: 10px 14px;
+  border-radius: 2px;
+  font-size: 12.5px;
+  line-height: 1.72;
+  font-weight: 300;
+}
+.msg.bot .msg-bubble {
+  background: var(--ivory);
+  color: var(--charcoal);
+  border-left: 2px solid var(--gold);
+}
+.msg.user .msg-bubble {
+  background: var(--charcoal);
+  color: var(--cream);
+  text-align: right;
+}
+
+/* Product Cards */
+.rec-card {
+  background: var(--white);
+  border: 1px solid var(--champagne);
+  border-top: 2px solid var(--gold);
+  padding: 11px 13px;
+  margin-top: 9px;
+  border-radius: 2px;
+  position: relative;
+}
+.rec-card-tag {
+  font-size: 8.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  margin-bottom: 4px;
+  display: block;
+}
+.rec-card-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--charcoal);
+  margin-bottom: 2px;
+}
+.rec-card-brand {
+  font-size: 10px;
+  color: var(--warm-gray);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.rec-card-desc {
+  font-size: 11.5px;
+  color: #5A5050;
+  line-height: 1.65;
+  font-weight: 300;
+}
+.rec-card-tip {
+  margin-top: 7px;
+  padding: 6px 10px;
+  background: var(--ivory);
+  border-left: 2px solid var(--blush);
+  font-size: 11px;
+  color: var(--warm-gray);
+  font-style: italic;
+}
+.rec-card-badge {
+  position: absolute;
+  top: 10px; right: 12px;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: var(--gold);
+  color: var(--charcoal);
+  padding: 2px 7px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+
+/* Routine Steps */
+.routine-steps {
+  margin-top: 10px;
+}
+.routine-step {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--ivory);
+}
+.routine-step:last-child { border-bottom: none; }
+.step-num {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--charcoal);
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 500;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.step-info { flex: 1; }
+.step-name {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--charcoal);
+  margin-bottom: 1px;
+}
+.step-desc {
+  font-size: 11px;
+  color: var(--warm-gray);
+  font-weight: 300;
+  line-height: 1.5;
+}
+
+/* Typing */
+.typing-wrap {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  padding: 0 16px 8px;
+  flex-shrink: 0;
+  min-height: 36px;
+  transition: opacity 0.2s;
+}
+.typing-wrap.hidden { opacity: 0; pointer-events: none; }
+.typing-dots {
+  display: flex; gap: 4px; align-items: center;
+  background: var(--ivory);
+  padding: 8px 12px;
+  border-left: 2px solid var(--gold);
+}
+.typing-dots span {
+  width: 5px; height: 5px;
+  background: var(--gold);
+  border-radius: 50%;
+  animation: dot 1.2s infinite ease-in-out;
+}
+.typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes dot { 0%,80%,100%{transform:scale(0.6);opacity:0.4} 40%{transform:scale(1);opacity:1} }
+
+/* Options */
+.options-area {
+  padding: 10px 16px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  background: var(--white);
+  border-top: 1px solid var(--ivory);
+  flex-shrink: 0;
+  min-height: 56px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+.options-area::-webkit-scrollbar { width: 2px; }
+.options-area::-webkit-scrollbar-thumb { background: var(--champagne); }
+
+.opt-btn {
+  padding: 8px 14px;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  border: 1px solid var(--champagne);
+  background: var(--white);
+  color: var(--charcoal);
+  cursor: pointer;
+  border-radius: 20px;
+  transition: all 0.2s ease;
+  font-family: 'Jost', sans-serif;
+  line-height: 1.2;
+}
+.opt-btn:hover {
+  background: var(--charcoal);
+  color: var(--gold);
+  border-color: var(--charcoal);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 12px rgba(42,35,32,0.15);
+}
+.opt-btn.wide {
+  width: 100%;
+  border-radius: 2px;
+  background: var(--charcoal);
+  color: var(--gold);
+  border-color: var(--charcoal);
+  letter-spacing: 0.12em;
+  font-size: 10px;
+  text-transform: uppercase;
+  padding: 11px;
+}
+.opt-btn.wide:hover { background: var(--gold-dark); color: var(--white); }
+
+.widget-footer {
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--warm-gray);
+  opacity: 0.4;
+  padding: 5px 0 7px;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+/* Section divider inside bubble */
+.section-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 6px;
+}
+.section-divider span {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.section-divider::before, .section-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--champagne);
+}
+</style>
+</head>
+<body>
+<div id="lumiere-widget">
+
+  <div class="widget-header">
+    <div class="header-brand">Lumière Beauty</div>
+    <div class="header-title">Your <em>AI</em> Beauty Consultant</div>
+    <div class="header-sub">Skincare · Hair · Lips · Makeup · Body · Nails</div>
+  </div>
+
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar"></div></div>
+
+  <div class="cat-nav" id="catNav">
+    <button class="cat-btn active" onclick="switchCat('skincare',this)"><span class="cat-icon">✦</span>Skincare</button>
+    <button class="cat-btn" onclick="switchCat('haircare',this)"><span class="cat-icon">💆</span>Hair</button>
+    <button class="cat-btn" onclick="switchCat('lips',this)"><span class="cat-icon">💋</span>Lips</button>
+    <button class="cat-btn" onclick="switchCat('makeup',this)"><span class="cat-icon">🪞</span>Makeup</button>
+    <button class="cat-btn" onclick="switchCat('body',this)"><span class="cat-icon">🌸</span>Body</button>
+    <button class="cat-btn" onclick="switchCat('nails',this)"><span class="cat-icon">💅</span>Nails</button>
+    <button class="cat-btn" onclick="switchCat('shade',this)"><span class="cat-icon">🎨</span>Shade</button>
+  </div>
+
+  <div class="chat-messages" id="chatMessages"></div>
+
+  <div class="typing-wrap hidden" id="typingWrap">
+    <div style="width:28px;height:28px;border-radius:50%;background:var(--charcoal);color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:15px;font-style:italic;display:flex;align-items:center;justify-content:center;flex-shrink:0;">L</div>
+    <div class="typing-dots"><span></span><span></span><span></span></div>
+  </div>
+
+  <div class="options-area" id="optionsArea"></div>
+  <div class="widget-footer">Lumière Beauty · Advanced AI Consultant</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// HELPER FUNCTIONS
+// ═══════════════════════════════════════════════════════════
+function card(tag, name, brand, desc, tip, badge) {
+  return `<div class="rec-card">
+    ${badge ? `<div class="rec-card-badge">${badge}</div>` : ''}
+    <span class="rec-card-tag">${tag}</span>
+    <div class="rec-card-name">${name}</div>
+    ${brand ? `<div class="rec-card-brand">${brand}</div>` : ''}
+    <div class="rec-card-desc">${desc}</div>
+    ${tip ? `<div class="rec-card-tip">✦ ${tip}</div>` : ''}
+  </div>`;
+}
+function divider(label) {
+  return `<div class="section-divider"><span>${label}</span></div>`;
+}
+function routine(steps) {
+  return `<div class="routine-steps">${steps.map((s,i)=>`<div class="routine-step"><div class="step-num">${i+1}</div><div class="step-info"><div class="step-name">${s[0]}</div><div class="step-desc">${s[1]}</div></div></div>`).join('')}</div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// FLOWS
+// ═══════════════════════════════════════════════════════════
+const FLOWS = {
+
+  // ─── SKINCARE ───────────────────────────────────────────
+  skincare: [
+    {
+      bot: "Welcome to Lumière Beauty ✨ I'm your personal skincare consultant. Let's build your perfect routine. What is your skin type?",
+      options: ['Oily','Dry','Combination','Sensitive','Normal','Acne-prone']
+    },
+    {
+      bot: ans => `${ans} skin noted. What is your primary skin concern?`,
+      options: ['Acne & Breakouts','Dark Spots & Pigmentation','Dullness & Uneven Tone','Anti-Aging & Fine Lines','Dehydration & Dryness','Large Pores','Redness & Sensitivity','Oiliness & Shine','Blackheads & Whiteheads','Eye Bags & Dark Circles']
+    },
+    {
+      bot: ans => `Got it — ${ans.toLowerCase()} is very addressable. What is your current skincare routine?`,
+      options: ['No routine at all','Cleanser only','Basic 2–3 steps','Moderate 4–5 steps','Full routine with SPF']
+    },
+    {
+      bot: ans => `Perfect. And your budget preference?`,
+      options: ['Drugstore (under ₹500)','Mid-range (₹500–₹1,500)','Premium (₹1,500–₹4,000)','Luxury (₹4,000+)']
+    },
+    {
+      bot: (ans, hist) => buildSkincareRec(hist),
+      options: null, final: true
+    }
+  ],
+
+  // ─── HAIRCARE ───────────────────────────────────────────
+  haircare: [
+    {
+      bot: "Welcome to Hair Consultation ✨ Let's find the right care for your hair. What is your main hair concern?",
+      options: ['Hair Fall & Thinning','Dandruff & Flaky Scalp','Dry & Frizzy Hair','Oily Scalp','Damaged & Brittle Hair','Lack of Volume','Slow Hair Growth','Split Ends','Greying Hair','Itchy Scalp']
+    },
+    {
+      bot: ans => `Understood. What is your hair type?`,
+      options: ['Straight & Fine','Straight & Thick','Wavy','Curly','Coily / Kinky','Chemically Treated','Heat Damaged']
+    },
+    {
+      bot: ans => `How often do you wash your hair?`,
+      options: ['Daily','Every 2–3 days','Twice a week','Once a week']
+    },
+    {
+      bot: (ans, hist) => buildHaircareRec(hist),
+      options: null, final: true
+    }
+  ],
+
+  // ─── LIPS ───────────────────────────────────────────────
+  lips: [
+    {
+      bot: "Welcome to Lip Care ✨ Let's address your lip concern. What is your main lip issue?",
+      options: ['Dry & Chapped Lips','Dark / Pigmented Lips','Thin Lips','Fine Lines Around Lips','Lip Discolouration','Peeling Lips','Cracked & Bleeding Lips','Uneven Lip Tone']
+    },
+    {
+      bot: ans => `Noted — ${ans.toLowerCase()} is one of the most common concerns. What finish do you prefer for lip products?`,
+      options: ['Glossy & Hydrating','Matte','Natural / Barely-there','Tinted & Moisturising','Long-lasting & Bold']
+    },
+    {
+      bot: ans => `Do you wear lip makeup daily?`,
+      options: ['Yes, full lip makeup daily','Occasionally for special events','Rarely — prefer bare lips','Only lip balm']
+    },
+    {
+      bot: (ans, hist) => buildLipsRec(hist),
+      options: null, final: true
+    }
+  ],
+
+  // ─── MAKEUP ─────────────────────────────────────────────
+  makeup: [
+    {
+      bot: "Welcome to Makeup Consultation ✨ Let's find your perfect look. What category are you shopping for?",
+      options: ['Foundation & Concealer','Eye Makeup','Blush & Bronzer','Setting & Primer','Lipstick & Gloss','Full Face Routine','Makeup for Beginners','Long-lasting Makeup Tips']
+    },
+    {
+      bot: ans => `Great choice. What is your skin type for makeup?`,
+      options: ['Oily — needs matte finish','Dry — needs dewy finish','Combination — needs balanced','Normal — any finish works','Sensitive — needs clean beauty']
+    },
+    {
+      bot: ans => `What look are you going for?`,
+      options: ['Everyday Natural','Office / Professional','Glam & Full Coverage','No-makeup Makeup','Bold & Editorial','Festive / Party']
+    },
+    {
+      bot: (ans, hist) => buildMakeupRec(hist),
+      options: null, final: true
+    }
+  ],
+
+  // ─── BODY ───────────────────────────────────────────────
+  body: [
+    {
+      bot: "Welcome to Body Care ✨ Let's address your body concern. What would you like to focus on?",
+      options: ['Dry & Rough Skin','Body Acne & Bumps','Dark Underarms','Stretch Marks','Body Odour','Cellulite & Firming','Rough Elbows & Knees','Tanning & Sun Damage','Body Brightening','Intimate Area Care']
+    },
+    {
+      bot: ans => `Understood. What type of product do you prefer?`,
+      options: ['Cream / Lotion','Body Oil','Scrub / Exfoliator','Serum','Spray / Mist','Open to suggestions']
+    },
+    {
+      bot: (ans, hist) => buildBodyRec(hist),
+      options: null, final: true
+    }
+  ],
+
+  // ─── NAILS ──────────────────────────────────────────────
+  nails: [
+    {
+      bot: "Welcome to Nail Care ✨ Let's give your nails the attention they deserve. What is your nail concern?",
+      options: ['Brittle & Breaking Nails','Yellowing Nails','Peeling Nails','Dry Cuticles','Slow Nail Growth','Ridged Nails','Nail Fungus Prone','Want Stronger Nails']
+    },
+    {
+      bot: ans => `Noted. Do you wear nail polish regularly?`,
+      options: ['Yes, always','Sometimes','Rarely','Never — prefer bare nails']
+    },
+    {
+      bot: (ans, hist) => buildNailsRec(hist),
+      options: null, final: true
+    }
+  ],
+
+  // ─── SHADE MATCH ────────────────────────────────────────
+  shade: [
+    {
+      bot: "Welcome to Shade Matching ✨ I'll find your perfect colour in 3 questions. What is your skin undertone?",
+      options: ['Cool — pink/blue veins','Warm — golden/olive veins','Neutral — mix of both','Unsure — help me find out']
+    },
+    {
+      bot: ans => `Lovely. What is your skin depth?`,
+      options: ['Fair','Light','Medium','Tan','Deep','Very Deep']
+    },
+    {
+      bot: ans => `What finish do you prefer?`,
+      options: ['Matte — no shine','Dewy — luminous glow','Natural / Satin','Full Coverage','Sheer & Buildable']
+    },
+    {
+      bot: (ans, hist) => buildShadeRec(hist),
+      options: null, final: true
+    }
+  ]
+};
+
+// ═══════════════════════════════════════════════════════════
+// RECOMMENDATION BUILDERS
+// ═══════════════════════════════════════════════════════════
+
+function buildSkincareRec(hist) {
+  const skin = hist[0], concern = hist[1], budget = hist[3];
+
+  const db = {
+    'Acne & Breakouts': {
+      cleanser: ['Salicylic Acid Cleanser 2%','CeraVe / Minimalist','Deeply unclogs pores and dissolves oil plugs without over-stripping the skin barrier.','Use morning & night. Massage in for 60 seconds.'],
+      serum: ['BHA 2% + Niacinamide Serum','Minimalist / Paula\'s Choice','Targets active breakouts while reducing post-acne redness and minimising pores simultaneously.','Apply only on affected areas; build tolerance slowly.','Best Seller'],
+      moist: ['Oil-Free Gel Moisturiser','Neutrogena / Cetaphil','Provides essential hydration without clogging pores — a critical step even for acne-prone skin.','Even oily skin needs moisture — skipping this worsens breakouts.'],
+      spf: ['Ultra-Light Aqua Gel SPF 50','Bioré / La Roche-Posay','Invisible finish that never triggers breakouts — non-comedogenic and mattifying.',''],
+      extra: ['Tea Tree Spot Corrector','The Body Shop','Directly targets individual pimples with precision. Use as a spot treatment overnight.','Dab only on active spots — not all over the face.']
+    },
+    'Dark Spots & Pigmentation': {
+      cleanser: ['Brightening Vitamin C Cleanser','Garnier / Mamaearth','Gently brightens with each wash while removing impurities.',''],
+      serum: ['Alpha Arbutin 2% + Hyaluronic Acid','Minimalist','Clinically proven to reduce melanin production — fades dark spots visibly in 4–6 weeks.','Apply every morning. Layer under moisturiser.','Editor\'s Pick'],
+      moist: ['Brightening Niacinamide Moisturiser','Olay / Simple','Evens skin tone and provides lasting hydration.','Use morning and night for fastest results.'],
+      spf: ['SPF 50+ Tinted Sunscreen','Colorbar / Lakme','Prevents new spots from forming — the most critical step in any brightening routine.','Reapply every 2–3 hours if outdoors.'],
+      extra: ['Kojic Acid Night Cream','Himalaya / Forest Essentials','Works overnight to intensify brightening — wake up with visibly more even skin.','Use only at night. Follow with sleeping mask.']
+    },
+    'Dullness & Uneven Tone': {
+      cleanser: ['Enzyme Brightening Cleanser','Tatcha / Kiehl\'s','Dissolves dead surface cells with each wash for an instant glow.',''],
+      serum: ['15% Vitamin C + E Ferulic Serum','Skinceuticals / Mamaearth','The gold standard for radiance — neutralises free radicals and visibly brightens in 2 weeks.','Apply on dry skin in the morning only.','#1 Glow Serum'],
+      moist: ['Luminous Glow Gel Cream','Neutrogena Hydro Boost','Gives skin a lit-from-within glow while deeply hydrating.',''],
+      spf: ['Dewy Glass Skin SPF 50','ISDIN / Altruist','Provides sun protection with a luminous, non-greasy finish.',''],
+      extra: ['AHA 10% Exfoliating Toner','Minimalist / COSRX','Weekly exfoliation is the secret to lasting glow — removes dull dead skin cell buildup.','Use 2–3 times per week only, at night.']
+    },
+    'Anti-Aging & Fine Lines': {
+      cleanser: ['Peptide-Rich Cream Cleanser','Olay Regenerist / Elemis','Cleanses while infusing anti-aging peptides into the skin.',''],
+      serum: ['Retinol 0.2% + Peptide Serum','Minimalist / RoC','The most scientifically proven anti-aging ingredient — rebuilds collagen and smooths fine lines in 8–12 weeks.','Start 2×/week, build to nightly. Always follow with moisturiser.','Clinically Proven'],
+      moist: ['Collagen-Boosting Night Cream','Olay Total Effects / Estée Lauder','Replenishes moisture lost during sleep while stimulating collagen renewal.','Apply generously at night as the last step.'],
+      spf: ['Anti-Aging SPF 50 Fluid','La Roche-Posay Anthelios','UV protection is the single most effective anti-aging step — prevents 90% of visible skin aging.','Non-negotiable. Every. Single. Day.'],
+      extra: ['Eye Cream with Caffeine + Retinol','Garnier / The Ordinary','Targets crow\'s feet, puffiness and dark circles simultaneously.','Use morning and night with ring finger, gently patted.']
+    },
+    'Dehydration & Dryness': {
+      cleanser: ['Cream Milk Cleanser','Cetaphil / CeraVe','Cleanses without removing the skin\'s natural oils — essential for dry skin types.','Never use hot water. Always lukewarm.'],
+      serum: ['Hyaluronic Acid 2% + B5 Serum','The Ordinary / Minimalist','Draws moisture from the air into the skin and holds it there — instant plumping effect.','Apply on damp skin for maximum absorption.','Hydration Hero'],
+      moist: ['Rich Ceramide Barrier Cream','CeraVe Moisturising Cream','Restores and locks in moisture with ceramides and hyaluronic acid — a dermatologist favourite.','Apply within 60 seconds of washing for best results.'],
+      spf: ['Hydrating SPF 50+ Tinted Fluid','Avene / Altruist','Adds a layer of moisture while protecting — perfect for dry skin types.',''],
+      extra: ['Overnight Sleeping Mask','Laneige / COSRX','Delivers intense hydration while you sleep — wake up with plump, glowing skin.','Use 2–3 nights per week as the last step.']
+    },
+    'Large Pores': {
+      cleanser: ['Pore-Minimising Foam Cleanser','Neutrogena / Clinique','Deep-cleans without irritation, visibly reducing pore appearance over time.',''],
+      serum: ['Niacinamide 10% + Zinc Serum','Minimalist / The Ordinary','The most effective pore-minimising ingredient — reduces sebum and tightens pore walls in 4 weeks.','Use twice daily for best results.','Top Rated'],
+      moist: ['Matte Gel Moisturiser','Clinique Dramatically Different','Controls shine and provides a smooth, blurred base.',''],
+      spf: ['Blurring SPF 50 Primer Fluid','Make Up For Ever / NYX','Doubles as a pore-blurring primer — smooths texture and protects simultaneously.',''],
+      extra: ['Clay Purifying Mask','Innisfree / Origins','Once-weekly deep cleanse that physically draws out pore-clogging impurities.','Use once per week — over-masking can cause dryness.']
+    },
+    'Redness & Sensitivity': {
+      cleanser: ['Gentle Micellar Cleansing Water','Bioderma Sensibio / La Roche-Posay','No-rinse formula that removes makeup and impurities without triggering reactivity.',''],
+      serum: ['Centella Asiatica Cica Serum','Beauty of Joseon / Purito','Clinically proven to reduce redness and repair the skin barrier in sensitive skin.','Can be used morning and night — very gentle.','Derma-Approved'],
+      moist: ['Ultra-Gentle Barrier Repair Cream','Avene Tolerance / Vanicream','Fragrance-free, hypoallergenic formula that calms and rebuilds sensitive skin barriers.','Patch test before full face application.'],
+      spf: ['Mineral SPF 50 Sunscreen','EltaMD / Avene','Mineral-only formula using zinc oxide — zero irritation for reactive skin types.',''],
+      extra: ['Azelaic Acid 10% Serum','Minimalist','Reduces redness, evens skin tone, and is safe for sensitive and rosacea-prone skin.','Start every other day and build up.']
+    },
+    'Eye Bags & Dark Circles': {
+      cleanser: ['Gentle Eye Makeup Remover','Bioderma / Simple','Dissolves even waterproof mascara without tugging or damaging the delicate eye area.','Always press gently — never rub.'],
+      serum: ['Vitamin K + Caffeine Eye Serum','Garnier / Kiehl\'s','Caffeine depuffs and vitamin K fades discolouration for visibly brighter under-eyes.','Apply morning and night.','Cult Favourite'],
+      moist: ['Retinol Eye Cream','RoC Retinol Correxion','Gently thickens the delicate under-eye skin to reduce the appearance of circles and bags.','Use at night only. Always use SPF in the morning.'],
+      spf: ['Daily SPF Moisturiser with Eye Benefit','Olay Total Effects','Protects and treats in one step.',''],
+      extra: ['Cooling Eye Roller','Clinique / Origins','Reduces morning puffiness instantly — roll in outward direction for lymphatic drainage.','Keep in the fridge for extra de-puffing.']
+    }
+  };
+
+  const r = db[concern] || db['Dullness & Uneven Tone'];
+  const budgetNote = budget.includes('Drugstore') ? 'drugstore-friendly picks' : budget.includes('Mid') ? 'mid-range picks' : budget.includes('Premium') ? 'premium picks' : 'luxury picks';
+
+  return `✨ Your complete <strong>${concern}</strong> routine for <strong>${skin}</strong> skin (${budgetNote}):\n` +
+    divider('Morning Routine') +
+    card('Step 1 · Cleanser', r.cleanser[0], r.cleanser[1], r.cleanser[2], r.cleanser[3]) +
+    card('Step 2 · Targeted Serum', r.serum[0], r.serum[1], r.serum[2], r.serum[3], r.serum[4] || '') +
+    card('Step 3 · Moisturiser', r.moist[0], r.moist[1], r.moist[2], r.moist[3]) +
+    card('Step 4 · SPF (Non-Negotiable)', r.spf[0], r.spf[1], r.spf[2], r.spf[3]) +
+    divider('Night Boost') +
+    card('Extra Treatment', r.extra[0], r.extra[1], r.extra[2], r.extra[3]);
+}
+
+function buildHaircareRec(hist) {
+  const concern = hist[0], hairType = hist[1];
+
+  const db = {
+    'Hair Fall & Thinning': {
+      shampoo: ['Anti-Hair Fall Redensifying Shampoo','Kérastase Genesis / L\'Oréal Elvive','Strengthens hair fibre from root to tip — proven to reduce hair fall by up to 97% in 6 weeks.','Use 3× per week. Massage into scalp for 2 minutes.','#1 For Hair Fall'],
+      conditioner: ['Fortifying Reconstruction Conditioner','Kérastase Resistance','Rebuilds internal hair structure to prevent breakage and snapping.','Apply mid-lengths to ends only, never the roots.'],
+      treatment: ['Minoxidil 2% Scalp Serum (Women) / 5% (Men)','Dermatologist Recommended','Clinically proven to reactivate dormant hair follicles and stimulate new growth.','Apply to dry scalp nightly. Results visible in 3–6 months.','Clinically Proven'],
+      mask: ['Biotin + Collagen Hair Mask','Wow Skin Science / Tresemme','Infuses hair with proteins and biotin to thicken each strand over time.','Use once weekly. Leave on for 20–30 minutes.'],
+      oil: ['Scalp Stimulating Hair Oil','Indulekha Bringha / Parachute Advansed','Brahmi, bhringraj and amla oils increase scalp circulation and feed follicles.','Warm oil massage on scalp for 15 min, twice per week.']
+    },
+    'Dandruff & Flaky Scalp': {
+      shampoo: ['Ketoconazole 2% Anti-Dandruff Shampoo','Nizoral / Head & Shoulders Clinical','The most effective antifungal shampoo — eliminates malassezia yeast that causes dandruff.','Use every other day for 2 weeks, then 2× weekly.','Derma Strength'],
+      conditioner: ['Scalp-Calming Conditioner','Dove Dermacare Scalp','Moisturises the scalp while balancing the microbiome.',''],
+      treatment: ['Salicylic Acid Scalp Serum','Minimalist / Kérastase Specifique','Dissolves flakes and clears the scalp — works synergistically with antifungal shampoo.','Apply to dry scalp. Leave on for 15 mins before washing.'],
+      mask: ['Cooling Tea Tree Scalp Mask','The Body Shop / Paul Mitchell','Deeply purifies, soothes itchiness, and removes buildup.','Use once weekly.'],
+      oil: ['Neem + Tea Tree Scalp Oil','Khadi / Himalaya','Antifungal and antibacterial — directly treats the root cause of dandruff.','Dilute with carrier oil. Apply 30 mins before shampoo.']
+    },
+    'Dry & Frizzy Hair': {
+      shampoo: ['Moisture-Rich Hydrating Shampoo','Kérastase Nutritive / Pantene Moisture Renewal','Deeply cleanises while depositing hydrating agents — no sulfates.','Avoid hot water — use lukewarm or cool.'],
+      conditioner: ['Intense Moisture Repair Conditioner','L\'Oréal Extraordinary Oil / Dove Intense Repair','Smooths the hair cuticle and restores lost moisture for silky, frizz-free hair.','Leave on for 3–5 minutes. Rinse with cold water for extra shine.','Fan Favourite'],
+      treatment: ['Argan Oil Leave-In Treatment','Moroccanoil / L\'Oréal Elvive Extraordinary Oil','Seals the cuticle and blocks humidity — the key to eliminating frizz.','Apply on damp hair before blow-drying.'],
+      mask: ['Keratin Repair Hair Mask','Schwarzkopf / Tresemme Keratin','Replenishes lost keratin — rebuilds smooth, strong hair structure.','Once weekly. Leave on 30 minutes under a shower cap.'],
+      oil: ['Coconut + Marula Hair Oil','Mamaearth / WOW','Deeply penetrates the hair shaft to nourish from within.','Overnight oil treatment for maximum benefit.']
+    },
+    'Hair Fall & Thinning': {
+      shampoo: ['Anti-Hair Fall Redensifying Shampoo','Kérastase Genesis','Strengthens hair fibre and visibly reduces hair fall.',''],
+      conditioner: ['Fortifying Conditioner','Kérastase','Rebuilds internal hair structure.',''],
+      treatment: ['Minoxidil Scalp Serum','Dermatologist Recommended','Clinically proven for hair regrowth.','', 'Clinically Proven'],
+      mask: ['Biotin Hair Mask','WOW Skin Science','Thickens each strand with biotin and proteins.',''],
+      oil: ['Scalp Stimulating Oil','Indulekha Bringha','Brahmi and bhringraj oils feed follicles.','']
+    },
+    'Damaged & Brittle Hair': {
+      shampoo: ['Bond-Repair Shampoo','Olaplex No.4 / Sunsilk Damage Repair','Repairs broken disulphide bonds inside the hair shaft — essential for chemically treated hair.',''],
+      conditioner: ['Protein Reconstruction Conditioner','Olaplex No.5 / L\'Oréal Bond Repair','Strengthens hair from the inside out.','Use every wash day.','Stylist Approved'],
+      treatment: ['Olaplex No.3 Hair Perfector','Olaplex','The original bond repair treatment — used by salons worldwide to reverse damage.','Apply weekly on damp hair before shampooing.','Cult Classic'],
+      mask: ['Ceramide Repair Hair Mask','Dove Intensive Repair','Fills gaps in the cuticle with ceramides for smoother, stronger hair.','Weekly 20-minute treatment.'],
+      oil: ['Camellia + Rosehip Repair Oil','Kérastase Elixir Ultime','Lightweight oil that seals split ends and adds mirror shine.','Use as final step on dry hair.']
+    },
+    'Lack of Volume': {
+      shampoo: ['Volumising Thickening Shampoo','Kérastase Densifique / Redken High Rise','Coats each strand with body-building polymers for instant volume boost.',''],
+      conditioner: ['Lightweight Volume Conditioner','Pantene Volume & Body / Kérastase','Adds body without weighing hair down — the key to voluminous styles.','Apply to ends only — never the roots.'],
+      treatment: ['Volumising Root Spray','Kérastase Mousse Bouffante / L\'Oréal Elnett','Lifts roots and maintains volume all day long.','Apply at roots on damp hair before blow-drying.'],
+      mask: ['Protein Strengthening Mask','Redken Extreme','Strengthens fine hair to hold styles better and resist breakage.',''],
+      oil: ['Featherlight Hair Oil','Kérastase Huile Légère','A whisper-light oil that nourishes without any heaviness.','Just 2–3 drops.']
+    },
+    'Slow Hair Growth': {
+      shampoo: ['Caffeine + Biotin Growth Shampoo','Alpecin / Plantur 39','Caffeine penetrates the follicle to stimulate growth cycles from the very first wash.','Leave on for 2 minutes before rinsing.','Growth Booster'],
+      conditioner: ['Biotin Strengthening Conditioner','OGX Thick & Full Biotin','Strengthens existing hair while biotin supports new growth.',''],
+      treatment: ['Scalp Growth Serum with Redensyl','Minimalist / Dr.C.Tuna','Redensyl is a patented hair growth molecule — more effective than minoxidil in some studies.','Apply to scalp daily. Consistency is key.','Science Backed'],
+      mask: ['Castor Oil Scalp Treatment','WOW / Mamaearth','Ricinoleic acid in castor oil increases scalp blood flow.','Massage for 10 minutes, leave 1 hour.'],
+      oil: ['Rosemary + Peppermint Growth Oil','The Ordinary Multi-Peptide Serum / DIY Rosemary Oil','Rosemary oil is clinically comparable to minoxidil for hair growth stimulation.','Scalp massage nightly for 5 minutes.']
+    },
+    'Oily Scalp': {
+      shampoo: ['Purifying Clarifying Shampoo','Kérastase Specifique / Head & Shoulders','Removes excess sebum and buildup without stripping — normalises oil production.','Wash every 2 days, not daily — daily washing increases oil.'],
+      conditioner: ['Balancing Lightweight Conditioner','Kérastase Specifique / Pantene','Hydrates ends without adding oil to roots.','Roots only if necessary; focus on lengths.'],
+      treatment: ['Scalp Exfoliating Scrub','Christophe Robin / Philip Kingsley','Weekly scalp exfoliation removes dead cells and sebum buildup — resets the scalp.','Use once a week before shampoo.'],
+      mask: ['Clay Detox Scalp Mask','Briogeo Scalp Revival','Absorbs excess oil and clears follicles.','Monthly treatment.'],
+      oil: ['Lightweight Jojoba Oil','The Ordinary / Nykaa','Jojoba mimics sebum — signals the scalp to produce less of its own oil.','A few drops only, never on scalp — mid-lengths to ends.']
+    }
+  };
+
+  const r = db[concern] || db['Dry & Frizzy Hair'];
+
+  return `✨ Complete haircare routine for <strong>${concern}</strong> (${hairType}):\n` +
+    divider('Core Routine') +
+    card('Shampoo', r.shampoo[0], r.shampoo[1], r.shampoo[2], r.shampoo[3], r.shampoo[4]) +
+    card('Conditioner', r.conditioner[0], r.conditioner[1], r.conditioner[2], r.conditioner[3]) +
+    card('Weekly Treatment', r.treatment[0], r.treatment[1], r.treatment[2], r.treatment[3], r.treatment[4]) +
+    divider('Intensive Care') +
+    card('Hair Mask (Weekly)', r.mask[0], r.mask[1], r.mask[2], r.mask[3]) +
+    card('Scalp / Hair Oil', r.oil[0], r.oil[1], r.oil[2], r.oil[3]);
+}
+
+function buildLipsRec(hist) {
+  const concern = hist[0], finish = hist[1];
+
+  const db = {
+    'Dry & Chapped Lips': {
+      balm: ['Intensive Repair Lip Balm with Shea Butter','Laneige Lip Sleeping Mask / L\'Occitane Shea','Shea butter and ceramides repair the lip barrier overnight — wake up with visibly softer lips.','Apply generously every night as the last step.','#1 Rated'],
+      treatment: ['Lip Exfoliating Scrub','Frank Body Lip Scrub / Sugar Cosmetics','Gently buffs away dead skin cells for smooth, plump-looking lips.','Use 2× per week before balm application.'],
+      product: ['Tinted Hydrating Lip Oil','DIOR Lip Oil / NYX Butter Gloss','Provides colour while delivering continuous hydration throughout the day.',''],
+      spf: ['SPF 30 Lip Balm','Burt\'s Bees / EltaMD','Sun protection is critical — UV rays directly cause lip dryness and darkening.','Reapply every 2 hours when outdoors.']
+    },
+    'Dark / Pigmented Lips': {
+      balm: ['Brightening Lip Serum with Vitamin C','Minimalist / Dot & Key','Vitamin C and kojic acid visibly lighten lip pigmentation with regular use.','Apply every morning and night.','Best for Darkening'],
+      treatment: ['Glycolic Acid Lip Treatment','Peter Thomas Roth / REN','Chemical exfoliation dissolves the melanin-rich top layer for faster brightening.','Use every other night — start slowly.'],
+      product: ['Pink-Toned Moisturising Lipstick','Colorbar / Lakme 9 to 5','Enhances natural lip colour while moisturising — choose nude-pink for the most natural bright effect.',''],
+      spf: ['Tinted SPF Lip Balm','Neutrogena / Burt\'s Bees Tinted','Prevents further darkening from UV exposure — the most overlooked step in lip brightening.','']
+    },
+    'Thin Lips': {
+      balm: ['Peptide Lip Plumping Serum','Too Faced Lip Injection / Charlotte Tilbury','Peptides and hyaluronic acid plump lip volume over time while immediate cinnamon/ginger creates a fuller look.','Apply 10 minutes before makeup.','Best Seller'],
+      treatment: ['Hyaluronic Acid Lip Mask','COSRX / Laneige','Deeply hydrates and plumps, reducing the appearance of fine lines around lips.','Leave on for 20 minutes.'],
+      product: ['Nude-Pink Lip Liner + Gloss','MAC / Bobbi Brown','Overlining slightly with a nude liner and applying gloss in the centre creates the illusion of fuller lips.','Always blend liner inward — never hard edges.'],
+      spf: ['Glossy Tinted SPF Lip Balm','Fenty / Glossier','The glossy finish reflects light to visually plump and protect simultaneously.','']
+    },
+    'Peeling Lips': {
+      balm: ['Ceramide + Lanolin Barrier Lip Balm','Aquaphor / Elizabeth Arden Eight Hour','Occlusive formula creates a seal over the lip surface — locks moisture in and stops peeling.','Apply every hour until peeling resolves. Avoid licking lips.','Dermatologist Choice'],
+      treatment: ['Gentle Lip Exfoliating Scrub','Fresh Sugar / Lush Bubblegum Scrub','Removes peeling skin safely without tearing — use before balm only.','Never pick or pull peeling skin.'],
+      product: ['Creamy Non-Drying Lipstick','NARS Satin / Bobbi Brown Luxe','Satin and creamy finishes prevent further drying when wearing colour.','Avoid mattes when lips are peeling.'],
+      spf: ['Lip Sunscreen SPF 50','La Roche-Posay Anthelios','Sun exposure directly causes peeling — SPF is essential for healing.','']
+    },
+    'Cracked & Bleeding Lips': {
+      balm: ['Petroleum Jelly + Vitamin E Lip Healer','Vaseline Lip Therapy / Blistex Medicated','The most effective healing formula — petroleum jelly creates an occlusive barrier that allows cracks to heal.','Apply every 30 minutes when cracked. Keep by your bed.','Fastest Healer'],
+      treatment: ['Healing Honey Lip Mask','Farmacy Honey Potion / DIY raw honey','Raw honey is antimicrobial and draws moisture — accelerates crack healing.','Apply a thick layer for 30 minutes, gently remove.'],
+      product: ['No-Makeup Tinted Balm','Clarins Lip Comfort / Burt\'s Bees Tinted','When lips are cracked, avoid lipstick — use only healing tints.',''],
+      spf: ['Medicated SPF Lip Balm','Blistex / EltaMD UV Lip Balm','Medicated + SPF in one — essential during healing.','']
+    },
+    'Uneven Lip Tone': {
+      balm: ['Brightening Rose Hip Lip Balm','Juicy Chemistry / Forest Essentials','Rose hip oil reduces melanin accumulation for a more even lip colour.',''],
+      treatment: ['Kojic Acid Lip Treatment','Minimalist / Bella Vita','Targets uneven pigmentation directly for a more uniform, naturally rosy lip tone.','Apply at night.'],
+      product: ['Lip Colour Corrector + Primer','NYX Lip Primer / MAC Prep + Prime','Creates a blank, even canvas so any lip colour looks true and uniform.','Apply before any lip colour.'],
+      spf: ['Tinted SPF Lip Balm','Neutrogena','Evens tone with pigment while protecting from further UV damage.','']
+    }
+  };
+
+  const r = db[concern] || db['Dry & Chapped Lips'];
+
+  return `✨ Your complete lip care plan for <strong>${concern}</strong>:\n` +
+    divider('Daily Care') +
+    card('Overnight Lip Treatment', r.balm[0], r.balm[1], r.balm[2], r.balm[3], r.balm[4]) +
+    card('Exfoliation Treatment', r.treatment[0], r.treatment[1], r.treatment[2], r.treatment[3]) +
+    divider('Colour & Protection') +
+    card('Lip Colour Recommendation', r.product[0], r.product[1], r.product[2], r.product[3]) +
+    card('Lip SPF (Essential)', r.spf[0], r.spf[1], r.spf[2], r.spf[3]);
+}
+
+function buildMakeupRec(hist) {
+  const category = hist[0], skinType = hist[1], look = hist[2];
+
+  const isMatte = skinType.includes('Oily');
+  const isDewy  = skinType.includes('Dry');
+  const isNatural = look.includes('Natural') || look.includes('Everyday');
+  const isGlam = look.includes('Glam') || look.includes('Party');
+
+  return `✨ Your <strong>${look}</strong> makeup routine for <strong>${skinType.split('—')[0].trim()}</strong> skin:\n` +
+    divider('Base') +
+    card('Primer', isMatte ? 'Pore-Blurring Matte Primer' : 'Hydrating Glass Skin Primer', isMatte ? 'NYX Pore Filler / Benefit Porefessional' : 'Charlotte Tilbury Flawless Primer / e.l.f. Halo Glow', isMatte ? 'Fills pores and controls shine for all-day matte finish.' : 'Illuminates and hydrates — gives skin a dewy, lit-from-within glow.', 'Apply after moisturiser. Let sit 1 minute before foundation.') +
+    card('Foundation', isNatural ? 'Skin Tint / BB Cream' : (isGlam ? 'Full Coverage Foundation' : 'Medium-Coverage Foundation'), isNatural ? 'Fenty Pro Filt\'r Hydrating / L\'Oréal True Match' : (isGlam ? 'Estée Lauder Double Wear / MAC Studio Fix' : 'Maybelline Fit Me / NARS Natural Radiant'), isNatural ? 'Lightweight coverage that lets skin show through — enhances rather than masks.' : (isGlam ? 'Up to 24-hour wear with full, flawless coverage.' : 'Buildable coverage from light to medium — perfect for everyday.'), 'Match shade to your jawline in natural light.', isGlam ? 'Long Wear' : '') +
+    card('Concealer', 'Full-Coverage Concealer', 'Charlotte Tilbury Magic Away / Maybelline Fit Me', 'Covers dark circles, spots and blemishes without creasing.', 'Set with translucent powder under eyes.') +
+    divider('Eyes & Cheeks') +
+    card('Eye Product', isNatural ? 'Neutral Eye Palette' : 'Smoky Eye Palette', isNatural ? 'Naked2 / Lakmé Absolute' : 'Urban Decay Midnight / Maybelline Blushed Nudes', isNatural ? 'Warm neutrals and subtle shimmers for an effortless everyday eye.' : 'Deep smoky shades for dramatic, long-lasting eye looks.', '') +
+    card('Mascara', 'Volumising & Lengthening Mascara', 'Maybelline Lash Sensational / L\'Oréal Air Volume', 'Lifts, curls and volumises — makes eyes appear larger and more defined.', 'Wiggle the wand from root to tip for maximum volume.', 'Must Have') +
+    card('Blush', isMatte ? 'Powder Blush' : 'Cream Blush', isMatte ? 'NARS Orgasm / Charlotte Tilbury Pillow Talk Blush' : 'Rare Beauty Soft Pinch / Saie Dew Blush', 'Adds a healthy, natural flush — choose warm peachy tones for daytime.', 'Smile and apply on the apples; blend upward toward temples.') +
+    divider('Finish') +
+    card('Setting Product', isMatte ? 'Mattifying Setting Powder + Spray' : 'Dewy Setting Spray', isMatte ? 'MAC Setting Powder + Urban Decay All Nighter' : 'Charlotte Tilbury Fix & Set / Mario Badescu Rosewater', 'Locks makeup in place and controls finish throughout the day.', isMatte ? 'Set with powder first, then seal with spray.' : 'Spritz from 30cm away in an X and T motion.');
+}
+
+function buildBodyRec(hist) {
+  const concern = hist[0], format = hist[1];
+
+  const db = {
+    'Dry & Rough Skin': {
+      cleanser: ['Moisturising Body Wash with Shea','Dove DermaSeries / Aveeno Daily Moisturising','Cleans while depositing moisture — body is hydrated before you even apply lotion.','Use lukewarm water, never hot.'],
+      exfoliator: ['AHA Body Lotion','AmLactin / Gold Bond Rough & Bumpy','Lactic acid gently dissolves dead skin cells to reveal baby-smooth skin underneath.','Apply every other day. Always use SPF outdoors.','Top Pick'],
+      moisturiser: ['Ultra-Rich Body Butter','L\'Occitane Shea / The Body Shop Body Butter','Locks in moisture for 24 hours — apply immediately after shower on damp skin.','Apply within 60 seconds of towel drying for maximum absorption.'],
+      treatment: ['Body Serum with Niacinamide + HA','Neutrogena / RoC','Lightweight serum applied before body butter for an extra hydration boost.','']
+    },
+    'Body Acne & Bumps': {
+      cleanser: ['Salicylic Acid Body Wash','PanOxyl / Neutrogena Body Clear','Clears body acne, bacne and KP bumps with BHA — used daily it prevents new breakouts.','Let it sit for 60 seconds before rinsing.','Derma Strength'],
+      exfoliator: ['BHA Body Scrub','Paula\'s Choice Weightless Body Treatment / Skinfix','Exfoliates KP bumps and prevents ingrown hairs — smoother arms and legs in 4 weeks.','2–3× per week only.'],
+      moisturiser: ['Non-Comedogenic Body Lotion','Cerave / Cetaphil','Oil-free, fragrance-free hydration that won\'t clog pores on the body.',''],
+      treatment: ['Azelaic Acid + Glycolic Spray','Naturium / The Ordinary','Spray treatment that reaches hard-to-reach areas like the back — fades dark spots and clears acne.','Spray on dry skin after shower.']
+    },
+    'Dark Underarms': {
+      cleanser: ['Gentle Underarm Cleansing Gel','Dove Beauty / Cetaphil','Keeps underarm skin clean without over-drying the delicate area.',''],
+      exfoliator: ['Kojic Acid Underarm Scrub','Mamaearth / Dot & Key Underarm Mask','Physical + chemical exfoliation combo that accelerates brightening.','2× per week after cleansing.','Best Seller'],
+      moisturiser: ['Brightening Underarm Serum','Dove Even Tone / Minimalist Alpha Arbutin','Alpha arbutin and niacinamide visibly lighten underarms in 4–6 weeks.','Apply twice daily.'],
+      treatment: ['Glycolic Acid + Vitamin C Peel Pad','Stridex / First Aid Beauty','Weekly chemical exfoliation removes the layer of dead cells causing darkness.','Once per week only.']
+    },
+    'Stretch Marks': {
+      cleanser: ['Nourishing Body Wash','Aveeno / Dove Sensitive','Gentle cleansing to prep skin for treatment absorption.',''],
+      exfoliator: ['Enzyme Body Scrub','Frank Body / Tatcha','Improves skin texture and boosts circulation to aid stretch mark fading.','Weekly before treatment application.'],
+      moisturiser: ['Bio Oil + Vitamin E Body Cream','Bio Oil (original) / Palmer\'s Cocoa Butter','Bio-oil is the most evidence-supported topical treatment for reducing stretch mark appearance.','Massage in circular motion, 2× daily for 3+ months.','Clinically Studied'],
+      treatment: ['Retinol Body Lotion','Roc Multi Correxion / Neutrogena Rapid Tone Repair','Retinol boosts collagen around stretch marks to reduce their depth and visibility.','Use at night. Avoid in pregnancy.']
+    },
+    'Body Brightening': {
+      cleanser: ['Brightening Vitamin C Body Wash','Garnier / Olay','Starts brightening from the first step of the routine.',''],
+      exfoliator: ['Kojic Acid + Glycolic Acid Body Scrub','Mamaearth / Bombay Shaving Company','Dual-acid exfoliation removes dull skin and fades tan in one step.','2× per week.','Glow Booster'],
+      moisturiser: ['Niacinamide Body Lotion','Minimalist / CeraVe','Fades dark spots and uneven tone across the entire body.','Apply daily for consistent results.'],
+      treatment: ['AHA Brightening Body Serum','Naturium / Good Molecules','Lightweight serum that accelerates cell turnover for full-body radiance.','Apply under moisturiser every morning.']
+    },
+    'Cellulite & Firming': {
+      cleanser: ['Stimulating Caffeine Body Wash','L\'Occitane / The Body Shop Seaweed','Caffeine temporarily tightens the skin — a pleasant daily ritual.',''],
+      exfoliator: ['Coffee + Coconut Body Scrub','Frank Body Original / Posh Soap','Caffeine in coffee grounds stimulates circulation and reduces fluid retention.','Massage vigorously in upward circular motions.','Cult Classic'],
+      moisturiser: ['Firming Body Cream with Caffeine','Clarins Body Firming / Nivea Q10','Helps tighten and firm skin texture with consistent twice-daily application.','Massage upward toward the heart.'],
+      treatment: ['Retinol Body Butter','Sol de Janeiro / StriVectin','Retinol is one of the few ingredients with actual evidence for improving skin firmness.','Use at night.']
+    },
+    'Rough Elbows & Knees': {
+      cleanser: ['Exfoliating Body Wash','St. Ives Apricot / Neutrogena Body Clear','Gentle daily exfoliation to prevent buildup on high-friction areas.',''],
+      exfoliator: ['Urea 40% Cream','Eucerin Urea / CeraVe SA','Urea at 40% softens and dissolves the thickened, rough skin on elbows and knees.','Apply 2× daily. Results in 2–3 weeks.','Derma Approved'],
+      moisturiser: ['Thick Body Butter or Balm','Vaseline Intensive Care / L\'Occitane Shea Ultra Rich','Occlusives needed here — only rich, thick formulas penetrate calloused areas effectively.','Apply after urea cream to seal in.'],
+      treatment: ['AHA Exfoliating Pads for Body','Stridex / AmLactin','Weekly glycolic or lactic acid pads to dissolve dead skin buildup.','Once weekly for maintenance.']
+    }
+  };
+
+  const r = db[concern] || db['Dry & Rough Skin'];
+
+  return `✨ Complete body care plan for <strong>${concern}</strong>:\n` +
+    card('Body Cleanser', r.cleanser[0], r.cleanser[1], r.cleanser[2], r.cleanser[3]) +
+    card('Exfoliator', r.exfoliator[0], r.exfoliator[1], r.exfoliator[2], r.exfoliator[3], r.exfoliator[4]) +
+    card('Daily Moisturiser', r.moisturiser[0], r.moisturiser[1], r.moisturiser[2], r.moisturiser[3]) +
+    card('Targeted Treatment', r.treatment[0], r.treatment[1], r.treatment[2], r.treatment[3]);
+}
+
+function buildNailsRec(hist) {
+  const concern = hist[0], polish = hist[1];
+
+  const db = {
+    'Brittle & Breaking Nails': {
+      base: ['Nail Hardener + Strengthening Base Coat','OPI Nail Envy / Sally Hansen Hard as Nails','Fortifies the nail plate with proteins — prevents breaking and peeling from the very first application.','Apply as base coat before any polish, 2× per week on bare nails.','#1 Nail Strengthener'],
+      treatment: ['Keratin Nail Treatment','CND Rescue RXx / Mavala Nail Shield','Penetrates the nail plate to rebuild keratin structure from within.','Apply nightly on clean nails for 2 weeks.'],
+      oil: ['Nail + Cuticle Repair Oil','OPI ProSpa / CND Solar Oil','Jojoba and vitamin E oils soften cuticles and improve nail flexibility, reducing breakage.','Massage in daily — especially before bed.'],
+      supplement: ['Biotin 5000mcg + Collagen','Wellwoman / Himalaya NailPro','Biotin is the only clinically proven supplement for nail strength — results in 3–6 months.','Take with food daily.','Clinically Proven']
+    },
+    'Yellowing Nails': {
+      base: ['Anti-Yellow Whitening Base Coat','Orly Bonder / Essie Ridge Filling Base','Creates a protective barrier to prevent polish pigments from staining nail plates.','Always use before any dark or red polish.','Essential Step'],
+      treatment: ['Lemon + Baking Soda Whitening Soak','DIY / Barielle No More Biting','Gentle bleaching action removes superficial staining.','Soak nails for 5 minutes, 2× per week.'],
+      oil: ['Tea Tree + Vitamin E Nail Oil','The Body Shop Tea Tree / Thursday Plantation','Antifungal properties treat any underlying fungal cause of yellowing.','Apply daily.'],
+      supplement: ['Vitamin E + Zinc Supplement','Evion / Swisse','Addresses nutritional deficiencies that can cause nail discolouration from within.','']
+    },
+    'Dry Cuticles': {
+      base: ['Hydrating Cuticle Remover Gel','Sally Hansen Instant Cuticle Remover / OPI','Gently dissolves overgrown cuticles without cutting — safer and less painful.','Apply to cuticle only. Remove after 1 minute.'],
+      treatment: ['Intensive Cuticle Repair Cream','Burt\'s Bees Lemon Butter / L\'Occitane Shea Hand Cream','Shea butter and botanical oils deeply nourish and restore cracked cuticles.','Massage in after every handwash.','Bestseller'],
+      oil: ['Rose Hip Cuticle Oil','JESSICA Phenomen Oil / Bio Sculpture','The most nourishing cuticle oil available — transforms dry, torn cuticles in 2 weeks.','Apply every night before bed.'],
+      supplement: ['Omega-3 + Vitamin A','Nordic Naturals / Solgar','Essential fatty acids reduce inflammation and dryness in skin and nails.','']
+    },
+    'Slow Nail Growth': {
+      base: ['Nail Growth Stimulating Base Coat','Dior Crème Abricot / OPI Nail Envy Sensitive','Stimulates circulation in the nail matrix to promote faster, healthier growth.','Apply 2× per week.'],
+      treatment: ['Castor Oil Nail Soak','DIY / Surya Brasil','Ricinoleic acid in castor oil stimulates the nail matrix and improves circulation.','Soak fingertips for 5 minutes nightly.'],
+      oil: ['Argan + Vitamin E Growth Oil','Cliganic / Leven Rose','Nourishes the nail matrix and bed — the foundation from which nails grow.','Daily massage is key.','Growth Booster'],
+      supplement: ['Biotin + MSM + Folic Acid','Natrol Biotin / Garden of Life','MSM and folic acid support nail matrix cell division for faster growth.','Consistent daily use for 3+ months.']
+    },
+    'Peeling Nails': {
+      base: ['Peel-Prevention Ridge-Filling Base','Essie Here to Stay / Orly Nail Defense','Fills ridges and bonds nail layers together to prevent peeling.','Apply every 2–3 days.','Top Rated'],
+      treatment: ['Protein Bonding Treatment','IBD 5 Second Nail Filler / Barielle','Binds separated nail layers together with protein.','Apply nightly on clean nails.'],
+      oil: ['Jojoba + Calendula Nail Serum','Deborah Lippmann Good Girl Gone Bad / CND SolarOil','Deeply penetrates to hydrate the nail plate and prevent moisture-induced peeling.',''],
+      supplement: ['Iron + Biotin + B12','Floradix / Wellwoman','Iron deficiency is a common cause of peeling nails — test levels if persistent.','See a GP if peeling is severe.']
+    },
+    'Want Stronger Nails': {
+      base: ['Diamond-Hardening Base Coat','OPI Nail Envy Original / Essie Treat Love & Color','Creates a super-hard, chip-resistant surface — nails can grow without breaking.','Apply as the very first step.','Best Overall'],
+      treatment: ['Nail Strengthening Soak with Calcium','DIY milk soak / Sally Hansen','Calcium strengthens the nail plate.','Soak 5 min 3× per week.'],
+      oil: ['Full Spectrum Nail & Cuticle Oil','JESSICA Phenomen Oil / Dior','Complete nutrition for the nail — keeps nails flexible rather than brittle.','Apply 2× daily.'],
+      supplement: ['Biotin 10,000mcg + Collagen Peptides','Sports Research / Vital Proteins','High-dose biotin + collagen is the most effective supplement combo for nail strength.','Take with a meal containing fat for absorption.','Science Backed']
+    }
+  };
+
+  const r = db[concern] || db['Brittle & Breaking Nails'];
+
+  return `✨ Your complete nail care plan for <strong>${concern}</strong>:\n` +
+    card('Nail Treatment / Base Coat', r.base[0], r.base[1], r.base[2], r.base[3], r.base[4]) +
+    card('Targeted Treatment', r.treatment[0], r.treatment[1], r.treatment[2], r.treatment[3]) +
+    card('Nail & Cuticle Oil', r.oil[0], r.oil[1], r.oil[2], r.oil[3], r.oil[4]) +
+    card('Internal Supplement', r.supplement[0], r.supplement[1], r.supplement[2], r.supplement[3], r.supplement[4]);
+}
+
+function buildShadeRec(hist) {
+  const undertone = hist[0], depth = hist[1], finish = hist[2];
+
+  const shadeMap = {
+    'Fair':       { cool:'N10 Porcelain Silk',   warm:'W10 Vanilla Cream',    neutral:'NC10 Ivory Dew' },
+    'Light':      { cool:'N20 Rose Petal',       warm:'W20 Sand Bisque',      neutral:'NC20 Nude Beige' },
+    'Medium':     { cool:'N30 Cool Sand',        warm:'W30 Golden Beige',     neutral:'NC30 Natural Buff' },
+    'Tan':        { cool:'N40 Warm Fawn',        warm:'W40 Honey Bronze',     neutral:'NC40 Sun Tan' },
+    'Deep':       { cool:'N50 Espresso Cool',    warm:'W50 Rich Mahogany',    neutral:'NC50 Deep Sepia' },
+    'Very Deep':  { cool:'N60 Onyx',             warm:'W60 Blackwood',        neutral:'NC60 Obsidian' }
+  };
+  const concealerMap = {
+    'Fair':'C01 Porcelain','Light':'C02 Nude Ivory','Medium':'C03 Natural Beige','Tan':'C04 Warm Honey','Deep':'C05 Caramel','Very Deep':'C06 Ebony'
+  };
+  const lipMap   = { cool:'Berry Kiss Plum',     warm:'Sienna Nude Rose',    neutral:'Vintage Mauve' };
+  const blushMap = { cool:'Cool Berry Flush',    warm:'Peach Nectar Blush',  neutral:'Soft Coral Glow' };
+  const highlightMap = { cool:'Pearl Moonlight', warm:'Champagne Sunrise',   neutral:'Rose Gold Veil' };
+
+  const tKey = undertone.toLowerCase().includes('cool') ? 'cool' : undertone.toLowerCase().includes('warm') ? 'warm' : 'neutral';
+  const dKey = depth.split(' ')[0];
+  const row = shadeMap[dKey] || shadeMap['Medium'];
+  const shade = row[tKey];
+  const concShade = concealerMap[dKey] || 'C03 Natural Beige';
+
+  return `✨ Your complete shade profile:\n` +
+    divider('Foundation') +
+    card('Your Foundation Shade', shade, 'Lumière Complexion Foundation', `Precisely matched to your <strong>${undertone.split('—')[0].trim()}</strong> undertone and <strong>${dKey}</strong> depth. This shade blends seamlessly without any grey, orange, or ashy cast. Best applied with a damp sponge for a ${finish.toLowerCase().split('/')[0].trim()} finish.`, 'Match in natural daylight — never in artificial indoor lighting.', 'Perfect Match') +
+    card('Your Concealer Shade', concShade, 'Lumière Invisible Finish Concealer', `Goes one shade lighter than your foundation for under-eye brightening — or exact match for blemish coverage.`, 'Set with loose translucent powder to prevent creasing.') +
+    divider('Colour Cosmetics') +
+    card('Lip Shade', lipMap[tKey], 'Lumière Velvet Lip Colour', `Your ${undertone.split('—')[0].trim().toLowerCase()} undertone is perfectly complemented by this shade — it enhances your natural lip colour rather than fighting it.`, '') +
+    card('Blush', blushMap[tKey], 'Lumière Soft Flush Blush', `Designed to mirror the natural flush of ${tKey}-toned skin — looks completely natural and healthy.`, 'Smile and apply to the apples of cheeks, blending upward.') +
+    card('Highlighter', highlightMap[tKey], 'Lumière Radiance Highlighter', `The perfect highlight for ${tKey} undertones — enhances glow without looking muddy or clashing.`, 'Apply to the high points: cheekbones, brow bone, cupid\'s bow.');
+}
+
+// ═══════════════════════════════════════════════════════════
+// ENGINE
+// ═══════════════════════════════════════════════════════════
+let currentCat = 'skincare', step = 0, answers = [];
+
+function switchCat(cat, btn) {
+  currentCat = cat;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  resetFlow();
+}
+
+function resetFlow() {
+  step = 0; answers = [];
+  document.getElementById('chatMessages').innerHTML = '';
+  document.getElementById('optionsArea').innerHTML = '';
+  setProgress(0);
+  hideTyping();
+  setTimeout(runStep, 100);
+}
+
+function runStep() {
+  const flow = FLOWS[currentCat];
+  if (!flow || step >= flow.length) return;
+  const s = flow[step];
+  const total = flow.length;
+  setProgress(Math.round((step / total) * 100));
+  const text = typeof s.bot === 'function' ? s.bot(answers[answers.length - 1], answers) : s.bot;
+  showTyping();
+  setTimeout(() => {
+    hideTyping();
+    addMessage('bot', text);
+    setProgress(Math.round(((step + 1) / total) * 100));
+    if (s.final) renderOptions(['✦  Start New Consultation'], true);
+    else if (s.options) renderOptions(s.options, false);
+  }, 850);
+}
+
+function handleOption(text, isRestart) {
+  if (isRestart) { resetFlow(); return; }
+  addMessage('user', text);
+  answers.push(text);
+  document.getElementById('optionsArea').innerHTML = '';
+  step++;
+  setTimeout(runStep, 380);
+}
+
+function renderOptions(opts, isRestart) {
+  const area = document.getElementById('optionsArea');
+  area.innerHTML = '';
+  opts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn' + (isRestart ? ' wide' : '');
+    btn.textContent = opt;
+    btn.onclick = () => handleOption(opt, isRestart);
+    area.appendChild(btn);
+  });
+}
+
+function addMessage(role, html) {
+  const c = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  const av = document.createElement('div');
+  av.className = 'msg-avatar';
+  av.textContent = role === 'bot' ? 'L' : '\u2746';
+  const bub = document.createElement('div');
+  bub.className = 'msg-bubble';
+  bub.innerHTML = html.replace(/(?<!\<br)\n/g, '<br>');
+  div.appendChild(av); div.appendChild(bub);
+  c.appendChild(div);
+  requestAnimationFrame(() => { c.scrollTop = c.scrollHeight; });
+}
+
+function showTyping() { document.getElementById('typingWrap').classList.remove('hidden'); }
+function hideTyping() { document.getElementById('typingWrap').classList.add('hidden'); }
+function setProgress(pct) { document.getElementById('progressBar').style.width = pct + '%'; }
+
+window.addEventListener('DOMContentLoaded', () => setTimeout(runStep, 300));
+</script>
+</body>
+</html>
